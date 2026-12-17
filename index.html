@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hotel Room Booking Management System</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+      line-height: 1.5;
+    }
+    header {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 16px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);
+    }
+    .header-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; }
+    .subtitle { font-size: 0.78rem; color: #cbd5e1; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tab-btn {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: transparent;
+      color: #e2e8f0;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: #3b82f6;
+      color: #ffffff;
+      border-color: #3b82f6;
+    }
+    main {
+      max-width: 1160px;
+      margin: 24px auto;
+      padding: 0 20px 36px;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 16px 18px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      border-top: 4px solid #cbd5e1;
+    }
+    .stat-card.blue { border-top-color: #2563eb; }
+    .stat-card.green { border-top-color: #16a34a; }
+    .stat-card.rose { border-top-color: #e11d48; }
+    .stat-card.amber { border-top-color: #d97706; }
+    .stat-label { font-size: 0.74rem; color: #64748b; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-value { font-size: 1.55rem; font-weight: 800; margin-top: 4px; color: #0f172a; }
+    .stat-sub { font-size: 0.78rem; color: #64748b; margin-top: 2px; }
+    .progress-track {
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: #2563eb;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 20px;
+      align-items: start;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .card-header h2 { font-size: 1.02rem; font-weight: 700; }
+    .result-count { font-size: 0.8rem; color: #64748b; font-weight: 600; }
+    .filter-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .filter-top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .search-input {
+      flex: 1;
+      min-width: 180px;
+      padding: 9px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      background: #f8fafc;
+    }
+    .search-input:focus { outline: 2px solid #2563eb; background: #ffffff; border-color: transparent; }
+    .status-group, .type-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+    }
+    .filter-label { font-size: 0.75rem; font-weight: 700; color: #64748b; text-transform: uppercase; margin-right: 4px; }
+    .chip-btn {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: #334155;
+    }
+    .chip-btn.active {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+    .type-btn.active {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+    .room-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 14px;
+    }
+    .room-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: #f8fafc;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .room-card:hover { transform: translateY(-2px); border-color: #94a3b8; }
+    .room-card.selected {
+      border-color: #2563eb;
+      background: #eff6ff;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+    }
+    .room-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .room-no { font-size: 1.08rem; font-weight: 800; color: #0f172a; }
+    .badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+    .badge-avail { background: #dcfce7; color: #166534; }
+    .badge-occ { background: #fee2e2; color: #991b1b; }
+    .badge-done { background: #e2e8f0; color: #334155; }
+    .room-type-tag { font-size: 0.82rem; font-weight: 600; color: #475569; }
+    .room-price { font-size: 1rem; font-weight: 800; color: #0f172a; }
+    .room-price span { font-size: 0.76rem; font-weight: 500; color: #64748b; }
+    .select-btn {
+      margin-top: 4px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: none;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: #0f172a;
+      color: #ffffff;
+    }
+    .select-btn:hover:not(:disabled) { background: #1e293b; }
+    .select-btn:disabled {
+      background: #cbd5e1;
+      color: #64748b;
+      cursor: not-allowed;
+    }
+    .form-group { margin-bottom: 12px; }
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      background: #ffffff;
+    }
+    .bill-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 11px 13px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #1e3a8a;
+    }
+    .primary-btn {
+      width: 100%;
+      padding: 10px;
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .primary-btn:hover { background: #1d4ed8; }
+    .msg {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      display: none;
+    }
+    .msg.error { display: block; background: #fee2e2; color: #991b1b; }
+    .msg.ok { display: block; background: #dcfce7; color: #166534; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid #e2e8f0; }
+    th { background: #f8fafc; color: #475569; font-weight: 700; font-size: 0.76rem; text-transform: uppercase; }
+    .checkout-btn {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: none;
+      background: #e11d48;
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .empty { color: #64748b; font-size: 0.9rem; padding: 24px 0; text-align: center; }
+    .hidden { display: none; }
+    @media (max-width: 880px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>Grand Stay — Hotel Room Booking</h1>
+        <div class="subtitle">Room Availability, Booking &amp; Check-Out Dashboard</div>
+      </div>
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-tab="rooms">Dashboard &amp; Rooms</button>
+        <button type="button" class="tab-btn" data-tab="bookings">Bookings (<span id="activeCountTab">0</span>)</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Dashboard Overview Cards -->
+    <div class="stats">
+      <div class="stat-card blue">
+        <div class="stat-label">Total Rooms</div>
+        <div class="stat-value" id="statTotal">6</div>
+        <div class="stat-sub">Single, Double, Deluxe &amp; Suite</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-label">Available Now</div>
+        <div class="stat-value" id="statAvailable">6</div>
+        <div class="stat-sub">Ready for check-in</div>
+      </div>
+      <div class="stat-card rose">
+        <div class="stat-label">Occupied Rooms</div>
+        <div class="stat-value" id="statOccupied">0</div>
+        <div class="progress-track"><div class="progress-fill" id="occBar" style="width: 0%"></div></div>
+      </div>
+      <div class="stat-card amber">
+        <div class="stat-label">Total Revenue</div>
+        <div class="stat-value" id="statRevenue">&#8377;0</div>
+        <div class="stat-sub" id="statOccText">0% occupancy</div>
+      </div>
+    </div>
+
+    <!-- TAB 1: DASHBOARD & ROOMS -->
+    <section id="tab-rooms" class="layout">
+      <div class="card">
+        <div class="card-header">
+          <h2>Explore Rooms</h2>
+          <span class="result-count" id="resultCount">Showing 6 of 6 rooms</span>
+        </div>
+
+        <div class="filter-bar">
+          <div class="filter-top">
+            <input type="text" id="searchInput" class="search-input" placeholder="Search by room number or type (e.g., 101, Deluxe)..." />
+            <div class="status-group" id="statusFilterGroup">
+              <button type="button" class="chip-btn active" data-status="All">All</button>
+              <button type="button" class="chip-btn" data-status="Available">Available</button>
+              <button type="button" class="chip-btn" data-status="Occupied">Occupied</button>
+            </div>
+          </div>
+          <div class="type-group" id="typeFilterGroup">
+            <span class="filter-label">Room Type:</span>
+            <button type="button" class="chip-btn type-btn active" data-type="All">All Types</button>
+            <button type="button" class="chip-btn type-btn" data-type="Single">Single</button>
+            <button type="button" class="chip-btn type-btn" data-type="Double">Double</button>
+            <button type="button" class="chip-btn type-btn" data-type="Deluxe">Deluxe</button>
+            <button type="button" class="chip-btn type-btn" data-type="Suite">Suite</button>
+          </div>
+        </div>
+
+        <div class="room-grid" id="roomGrid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Book a Room</h2>
+        </div>
+        <div class="form-group">
+          <label for="roomSelect">Room Number</label>
+          <select id="roomSelect"></select>
+        </div>
+        <div class="form-group">
+          <label for="guestName">Guest Name</label>
+          <input type="text" id="guestName" placeholder="e.g., Saiprasad" />
+        </div>
+        <div class="form-group">
+          <label for="guestPhone">Phone Number</label>
+          <input type="text" id="guestPhone" placeholder="e.g., 9705820411" />
+        </div>
+        <div class="form-group">
+          <label for="nightsInput">Number of Nights</label>
+          <input type="number" id="nightsInput" min="1" value="1" />
+        </div>
+        <div class="bill-box">
+          <span>Estimated Bill</span>
+          <span id="billPreview">&#8377;0</span>
+        </div>
+        <button type="button" class="primary-btn" id="bookBtn">Confirm Booking</button>
+        <div class="msg" id="bookingMsg"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: BOOKINGS -->
+    <section id="tab-bookings" class="card hidden">
+      <div class="card-header">
+        <h2>Bookings History &amp; Check-Out</h2>
+        <div class="status-group" id="bookingFilterGroup">
+          <button type="button" class="chip-btn active" data-bfilter="All">All</button>
+          <button type="button" class="chip-btn" data-bfilter="Active">Active</button>
+          <button type="button" class="chip-btn" data-bfilter="Completed">Completed</button>
+        </div>
+      </div>
+      <div class="table-wrap" id="bookingsWrap"></div>
+    </section>
+  </main>
+
+  <script>
+    const rooms = [
+      { room_id: 1, room_number: "101", room_type: "Single", price_per_night: 1200, status: "Available" },
+      { room_id: 2, room_number: "102", room_type: "Single", price_per_night: 1200, status: "Available" },
+      { room_id: 3, room_number: "201", room_type: "Double", price_per_night: 2000, status: "Available" },
+      { room_id: 4, room_number: "202", room_type: "Double", price_per_night: 2000, status: "Available" },
+      { room_id: 5, room_number: "301", room_type: "Deluxe", price_per_night: 3500, status: "Available" },
+      { room_id: 6, room_number: "302", room_type: "Suite", price_per_night: 5000, status: "Available" }
+    ];
+
+    const guests = [];
+    const bookings = [];
+    let nextGuestId = 1;
+    let nextBookingId = 1;
+    let statusFilter = "All";
+    let typeFilter = "All";
+    let searchQuery = "";
+    let bookingFilter = "All";
+
+    const roomGrid = document.getElementById("roomGrid");
+    const roomSelect = document.getElementById("roomSelect");
+    const guestName = document.getElementById("guestName");
+    const guestPhone = document.getElementById("guestPhone");
+    const nightsInput = document.getElementById("nightsInput");
+    const billPreview = document.getElementById("billPreview");
+    const bookingMsg = document.getElementById("bookingMsg");
+    const bookBtn = document.getElementById("bookBtn");
+    const bookingsWrap = document.getElementById("bookingsWrap");
+    const searchInput = document.getElementById("searchInput");
+
+    function formatTime() {
+      return new Date().toISOString().slice(0, 16).replace("T", " ");
+    }
+
+    function showMsg(text, type) {
+      bookingMsg.textContent = text;
+      bookingMsg.className = "msg " + type;
+    }
+
+    function updateBillPreview() {
+      const selected = rooms.find(r => r.room_number === roomSelect.value);
+      const nights = Math.max(1, parseInt(nightsInput.value, 10) || 1);
+      const total = selected ? selected.price_per_night * nights : 0;
+      billPreview.innerHTML = "&#8377;" + total;
+    }
+
+    function renderStats() {
+      const avail = rooms.filter(r => r.status === "Available").length;
+      const occ = rooms.length - avail;
+      const occPercent = Math.round((occ / rooms.length) * 100);
+      const activeBookings = bookings.filter(b => b.booking_status === "Active").length;
+      const revenue = bookings.reduce((sum, b) => sum + b.total_amount, 0);
+
+      document.getElementById("statTotal").textContent = rooms.length;
+      document.getElementById("statAvailable").textContent = avail;
+      document.getElementById("statOccupied").textContent = occ;
+      document.getElementById("statRevenue").innerHTML = "&#8377;" + revenue;
+      document.getElementById("statOccText").textContent = occPercent + "% occupancy";
+      document.getElementById("occBar").style.width = occPercent + "%";
+      document.getElementById("activeCountTab").textContent = activeBookings;
+    }
+
+    function renderRoomSelect() {
+      const prev = roomSelect.value;
+      roomSelect.innerHTML = rooms
+        .map(r => `<option value="${r.room_number}">Room ${r.room_number} — ${r.room_type} (&#8377;${r.price_per_night}/night) [${r.status}]</option>`)
+        .join("");
+      if (rooms.some(r => r.room_number === prev)) roomSelect.value = prev;
+      updateBillPreview();
+    }
+
+    function renderRooms() {
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = rooms.filter(r => {
+        const matchStatus = statusFilter === "All" || r.status === statusFilter;
+        const matchType = typeFilter === "All" || r.room_type === typeFilter;
+        const matchSearch = !q || r.room_number.toLowerCase().includes(q) || r.room_type.toLowerCase().includes(q);
+        return matchStatus && matchType && matchSearch;
+      });
+
+      document.getElementById("resultCount").textContent = `Showing ${filtered.length} of ${rooms.length} rooms`;
+
+      if (filtered.length === 0) {
+        roomGrid.innerHTML = '<div class="empty">No rooms match your filters.</div>';
+        return;
+      }
+
+      roomGrid.innerHTML = filtered.map(r => `
+        <div class="room-card ${roomSelect.value === r.room_number ? "selected" : ""}">
+          <div class="room-top">
+            <span class="room-no">Room ${r.room_number}</span>
+            <span class="badge ${r.status === "Available" ? "badge-avail" : "badge-occ"}">${r.status}</span>
+          </div>
+          <div class="room-type-tag">${r.room_type} Room</div>
+          <div class="room-price">&#8377;${r.price_per_night} <span>/ night</span></div>
+          <button type="button" class="select-btn" data-room="${r.room_number}" ${r.status !== "Available" ? "disabled" : ""}>
+            ${r.status === "Available" ? "Select to Book" : "Occupied"}
+          </button>
+        </div>
+      `).join("");
+    }
+
+    function renderBookings() {
+      const filtered = bookingFilter === "All"
+        ? bookings
+        : bookings.filter(b => b.booking_status === bookingFilter);
+
+      if (filtered.length === 0) {
+        bookingsWrap.innerHTML = '<div class="empty">No bookings found for this filter.</div>';
+        return;
+      }
+      bookingsWrap.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th><th>Room</th><th>Guest</th><th>Phone</th><th>Nights</th><th>Total</th><th>Status</th><th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${filtered.map(b => {
+              const r = rooms.find(x => x.room_id === b.room_id);
+              const g = guests.find(x => x.guest_id === b.guest_id);
+              return `
+                <tr>
+                  <td>#${b.booking_id}</td>
+                  <td>${r ? r.room_number : "-"}</td>
+                  <td>${g ? g.name : "-"}</td>
+                  <td>${g ? g.phone : "-"}</td>
+                  <td>${b.nights}</td>
+                  <td>&#8377;${b.total_amount}</td>
+                  <td><span class="badge ${b.booking_status === "Active" ? "badge-avail" : "badge-done"}">${b.booking_status}</span></td>
+                  <td>
+                    ${b.booking_status === "Active"
+                      ? `<button type="button" class="checkout-btn" data-checkout="${b.booking_id}">Check Out</button>`
+                      : (b.check_out_date || "Done")}
+                  </td>
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderAll() {
+      renderStats();
+      renderRoomSelect();
+      renderRooms();
+      renderBookings();
+    }
+
+    bookBtn.addEventListener("click", () => {
+      const room = rooms.find(r => r.room_number === roomSelect.value);
+      const name = guestName.value.trim();
+      const phone = guestPhone.value.trim();
+      const nights = parseInt(nightsInput.value, 10);
+
+      if (!room) { showMsg("Room does not exist.", "error"); return; }
+      if (room.status !== "Available") {
+        showMsg(`Sorry, Room ${room.room_number} is already occupied.`, "error");
+        return;
+      }
+      if (!name || !phone) {
+        showMsg("Guest name and phone number are required.", "error");
+        return;
+      }
+      if (!nights || nights <= 0) {
+        showMsg("Number of nights must be a positive number.", "error");
+        return;
+      }
+
+      const guest = { guest_id: nextGuestId++, name, phone };
+      guests.push(guest);
+
+      const total = room.price_per_night * nights;
+      const booking = {
+        booking_id: nextBookingId++,
+        room_id: room.room_id,
+        guest_id: guest.guest_id,
+        check_in_date: formatTime(),
+        check_out_date: null,
+        nights,
+        total_amount: total,
+        booking_status: "Active"
+      };
+      bookings.push(booking);
+      room.status = "Occupied";
+
+      guestName.value = "";
+      guestPhone.value = "";
+      nightsInput.value = "1";
+      showMsg(`Booking #${booking.booking_id} confirmed for ${name} (Room ${room.room_number}) — ₹${total}.`, "ok");
+      renderAll();
+    });
+
+    roomGrid.addEventListener("click", (e) => {
+      const btn = e.target.closest(".select-btn");
+      if (!btn || btn.disabled) return;
+      roomSelect.value = btn.dataset.room;
+      updateBillPreview();
+      renderRooms();
+    });
+
+    bookingsWrap.addEventListener("click", (e) => {
+      const btn = e.target.closest(".checkout-btn");
+      if (!btn) return;
+      const id = Number(btn.dataset.checkout);
+      const booking = bookings.find(b => b.booking_id === id);
+      if (!booking || booking.booking_status !== "Active") return;
+      booking.booking_status = "Completed";
+      booking.check_out_date = formatTime();
+      const room = rooms.find(r => r.room_id === booking.room_id);
+      if (room) room.status = "Available";
+      renderAll();
+    });
+
+    document.getElementById("statusFilterGroup").addEventListener("click", (e) => {
+      const btn = e.target.closest(".chip-btn");
+      if (!btn) return;
+      document.querySelectorAll("#statusFilterGroup .chip-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      statusFilter = btn.dataset.status;
+      renderRooms();
+    });
+
+    document.getElementById("typeFilterGroup").addEventListener("click", (e) => {
+      const btn = e.target.closest(".chip-btn");
+      if (!btn) return;
+      document.querySelectorAll("#typeFilterGroup .chip-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      typeFilter = btn.dataset.type;
+      renderRooms();
+    });
+
+    document.getElementById("bookingFilterGroup").addEventListener("click", (e) => {
+      const btn = e.target.closest(".chip-btn");
+      if (!btn) return;
+      document.querySelectorAll("#bookingFilterGroup .chip-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      bookingFilter = btn.dataset.bfilter;
+      renderBookings();
+    });
+
+    searchInput.addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderRooms();
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.dataset.tab;
+        ["rooms", "bookings"].forEach(id => {
+          document.getElementById("tab-" + id).classList.toggle("hidden", id !== target);
+        });
+      });
+    });
+
+    roomSelect.addEventListener("change", () => {
+      updateBillPreview();
+      renderRooms();
+    });
+    nightsInput.addEventListener("input", updateBillPreview);
+
+    renderAll();
+  </script>
+</body>
+</html>
