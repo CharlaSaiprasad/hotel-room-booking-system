@@ -1,3 +1,6 @@
+
+Live Demo: https://charlasaiprasad.github.io/hotel-room-booking-system/
+
 # Hotel Room Booking Management System
 
 A room booking and management system featuring a Python + SQLite backend (`hotel_booking.py`, `schema.sql`) and an interactive web dashboard (`index.html`).
