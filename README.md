@@ -22,3 +22,14 @@ python hotel_booking.py
 - `Rooms` — room details, price per night, and availability status
 - `Guests` — guest name and phone number
 - `Bookings` — room and guest bookings with dates, nights, total amount, and status
+
+## Dashboard Overview
+
+<img width="1897" height="875" alt="Screenshot 2026-12-17 160127" src="https://github.com/user-attachments/assets/16cc6f53-2d56-4c8c-9247-527af0f3de5e" />
+
+
+## Status Filter Overview
+
+<img width="1917" height="862" alt="Screenshot 2026-12-17 155832" src="https://github.com/user-attachments/assets/8c51a775-f48b-4f1a-aac8-a8e732e6d328" />
+
+
